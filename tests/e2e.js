@@ -38,6 +38,7 @@ function check(cond, msg) {
     'https://x.com/more': 'x-more.html',                             // long posts behind "Show more"
     'https://www.instagram.com/': 'instagram.html',
     'https://www.instagram.com/reels/RRR111/': 'instagram-reels.html', // Reels viewer, live markup 2026-11-14
+    'https://www.linkedin.com/in/profile-person/': 'linkedin-profile.html', // profile Activity, "…more" inside a post link, 2026-12-11
   };
   await context.route('**/*', (route) => {
     const u = route.request().url();
@@ -250,6 +251,17 @@ function check(cond, msg) {
   // A reload is a fresh page load, so re-hiding there counts again (same as the user refreshing a feed).
   const totalPeek = (await total()).totalHidden;
   check(totalPeek === totalAfter + 2, `the peeked slop post added one per page load to the all-time total (${totalAfter} → ${totalPeek})`);
+
+  // LinkedIn profile pages wrap each Activity preview in a link to the post, with "…more" inside it.
+  // Pressing that button opens the post instead of expanding it, so peek must leave it alone.
+  console.log('\nPeek on a LinkedIn profile ("…more" inside a link to the post)');
+  const lp = await context.newPage();
+  await lp.goto('https://www.linkedin.com/in/profile-person/');
+  await lp.waitForTimeout(1200);
+  const lpState = await lp.evaluate(() => ({ nav: window.__navigations, processed: document.querySelectorAll('[data-antislop-key]').length }));
+  check(lpState.processed === 1, `profile activity post scanned (got ${lpState.processed})`);
+  check(lpState.nav.length === 0, `peek does not press a "…more" that sits inside a link, so the profile stays put (navigations: ${JSON.stringify(lpState.nav)})`);
+  await lp.close();
 
   // =============== Keywords ===============
   console.log('\nKeywords');
