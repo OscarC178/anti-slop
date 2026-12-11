@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>LinkedIn profile activity fixture</title></head>
+<body>
+<main>
+<!-- Profile page "Activity" section, live markup seen 2026-12-11 on /in/<name>/.
+     Each post preview is wrapped in a link to the post, and the "…more" button sits
+     INSIDE that link: pressing it opens the post page instead of expanding the text.
+     The preview below scores 1 point, so a naive peek would press it and navigate away. -->
+<div componentkey="update-card-focusPROFILE1">
+  <div class="actor">Profile Person · 2d</div>
+  <a href="https://www.linkedin.com/feed/update/urn:li:activity:9000000000000000001/">
+    <span data-testid="expandable-text-box">Here's the thing about building a company in 2026. Most founders I meet are obsessed with the wrong metrics, chasing vanity numbers that look good on a slide but tell you nothing about whether the business actually works. I spent three years learning this the hard way.<button data-testid="expandable-text-button">…more</button></span>
+  </a>
+</div>
+</main>
+<script>
+  // Simulate LinkedIn's client-side router: a click on a post link is turned into an
+  // in-app navigation. Record it instead of leaving the page.
+  window.__navigations = [];
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a) return;
+    e.preventDefault();
+    window.__navigations.push(a.getAttribute('href'));
+  });
+</script>
+</body></html>

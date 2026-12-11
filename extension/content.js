@@ -221,6 +221,9 @@
       btn = q(post, site.more)[0];
     }
     if (!btn) return;
+    // A "more" inside a link opens the post rather than expanding it (LinkedIn profile Activity
+    // wraps each preview in a link to the post). Pressing it would yank the user off the page.
+    if (btn.closest('a[href]')) return;
     post.dataset.antislopPeeked = '1';
     try { btn.click(); } catch (e) { /* ignore */ }
   }
